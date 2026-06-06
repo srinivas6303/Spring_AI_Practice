@@ -1,45 +1,43 @@
 package com.srinivas.spring_ai.firstproject.controller;
 
 import org.springframework.ai.chat.client.ChatClient;
-import org.springframework.ai.mistralai.MistralAiChatModel;
-import org.springframework.ai.openai.OpenAiChatModel;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Qualifier;
-import org.springframework.http.ResponseEntity;
+import org.springframework.ai.chat.prompt.Prompt;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.ArrayList;
+import java.util.List;
+
 @RestController
-@RequestMapping("/chat")
 public class ChatController {
+    private ChatClient chatClient;
 
-    private OpenAiChatModel openAiChatModel;
-    private MistralAiChatModel mistralAiChatModel;
-
-    public ChatController(OpenAiChatModel openAiChatModel, MistralAiChatModel mistralAiChatModel) {
-        this.openAiChatModel = openAiChatModel;
-        this.mistralAiChatModel = mistralAiChatModel;
+    public ChatController(ChatClient.Builder builder){
+        this.chatClient=builder.build();
     }
 
-    @GetMapping("/openai")
-    public String askOpenAi(@RequestParam(value = "q", required = true) String question){
-        return ChatClient
-                .builder(openAiChatModel)
-                .build()
-                .prompt(question)
+    @GetMapping("/chat")
+    public String chat(@RequestParam(value = "q",required = true) String question){
+//        List<String> list=new ArrayList<>();
+//        list.add("Explain java");
+//        list.add("Explain C++");
+//        list.add("Explain Python");
+//        list.add("Explain javascript");
+//
+//        Prompt prompt=new Prompt(String.valueOf(list));
+
+        var content=chatClient.prompt(question)
+//                .user(question) //user question
+//                .system("act like an professional guide") //control and guide ai behaviour
                 .call()
-                .content();
+                .chatResponse()
+                .getResult()
+                .getOutput();
+
+                //.getMetadata();
+        return String.valueOf(content);
     }
 
-    @GetMapping("/mistral")
-    public String askMistral(@RequestParam(value = "q", required = true) String question){
-        return ChatClient
-                .builder(mistralAiChatModel)
-                .build()
-                .prompt(question)
-                .call()
-                .content();
-    }
 }
