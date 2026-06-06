@@ -1,7 +1,9 @@
 package com.srinivas.spring_ai.firstproject.controller;
 
+import com.srinivas.spring_ai.firstproject.Entity.Blog;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.prompt.Prompt;
+import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -18,26 +20,31 @@ public class ChatController {
         this.chatClient=builder.build();
     }
 
+    //single blog
     @GetMapping("/chat")
-    public String chat(@RequestParam(value = "q",required = true) String question){
-//        List<String> list=new ArrayList<>();
-//        list.add("Explain java");
-//        list.add("Explain C++");
-//        list.add("Explain Python");
-//        list.add("Explain javascript");
-//
-//        Prompt prompt=new Prompt(String.valueOf(list));
+    public Blog chat(@RequestParam(value = "q",required = true) String question){
 
-        var content=chatClient.prompt(question)
-//                .user(question) //user question
-//                .system("act like an professional guide") //control and guide ai behaviour
+        Blog blog=chatClient.prompt()
+                .user(question)
+                .system("act like expert in blogs writing")
                 .call()
-                .chatResponse()
-                .getResult()
-                .getOutput();
+                .entity(Blog.class);
 
-                //.getMetadata();
-        return String.valueOf(content);
+        return  blog;
+    }
+
+    //multiples blogs
+    @GetMapping("/chat1")
+    public List<Blog> chat1(@RequestParam(value = "q",required = true) String question){
+
+        List<Blog> blogs=chatClient.prompt()
+                .user(question)
+                .system("act like expert in blogs writing")
+                .call()
+                .entity(new ParameterizedTypeReference<List<Blog>>() {
+                });
+
+        return  blogs;
     }
 
 }
