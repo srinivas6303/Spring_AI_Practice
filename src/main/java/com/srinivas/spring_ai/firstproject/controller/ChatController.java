@@ -1,50 +1,47 @@
 package com.srinivas.spring_ai.firstproject.controller;
 
-import com.srinivas.spring_ai.firstproject.Entity.Blog;
+
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.prompt.Prompt;
-import org.springframework.core.ParameterizedTypeReference;
+import org.springframework.ai.mistralai.MistralAiChatOptions;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import java.util.ArrayList;
-import java.util.List;
-
 @RestController
 public class ChatController {
-    private ChatClient chatClient;
 
-    public ChatController(ChatClient.Builder builder){
-        this.chatClient=builder.build();
-    }
+    @Autowired
+    @Qualifier("MistralClient")
+    private ChatClient mistralClient;
 
-    //single blog
+//    private ChatClient chatClient;
+//
+//    public ChatController(ChatClient.Builder builder){
+//        this.chatClient=builder
+////                .defaultOptions(MistralAiChatOptions.builder()
+////                        .temperature(0.3)
+////                        .maxTokens(10))
+//                .build();
+//    }
+
     @GetMapping("/chat")
-    public Blog chat(@RequestParam(value = "q",required = true) String question){
+    public String chat(@RequestParam(value = "q",required = true) String question){
 
-        Blog blog=chatClient.prompt()
-                .user(question)
-                .system("act like expert in blogs writing")
+//        Prompt prompt=new Prompt(question,MistralAiChatOptions.builder()
+//                .temperature(0.9)
+//                .maxTokens(20)
+//                .build());
+
+        var content =mistralClient.prompt(question)
                 .call()
-                .entity(Blog.class);
+                .content();
 
-        return  blog;
+        return content;
     }
 
-    //multiples blogs
-    @GetMapping("/chat1")
-    public List<Blog> chat1(@RequestParam(value = "q",required = true) String question){
 
-        List<Blog> blogs=chatClient.prompt()
-                .user(question)
-                .system("act like expert in blogs writing")
-                .call()
-                .entity(new ParameterizedTypeReference<List<Blog>>() {
-                });
-
-        return  blogs;
-    }
 
 }
